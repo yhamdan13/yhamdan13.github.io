@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case File: The Thirsty Student</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F1ECE0;
+    --paper-dark:#E6DFCE;
+    --ink:#1E2A38;
+    --ink-soft:#4B5A6B;
+    --teal:#2B6F6B;
+    --teal-deep:#184A47;
+    --amber:#C17F35;
+    --red:#A23E36;
+    --line:#C9C0AC;
+    --card:#FAF7EF;
+    --shadow: 0 1px 0 rgba(30,42,56,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      repeating-linear-gradient(0deg, rgba(30,42,56,0.025) 0px, rgba(30,42,56,0.025) 1px, transparent 1px, transparent 28px),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  .app{max-width:880px;margin:0 auto;padding:28px 20px 100px;}
+
+  /* HEADER / CHART STRIP */
+  .chart-strip{
+    position:sticky; top:0; z-index:50;
+    background:var(--paper);
+    padding:14px 0 10px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:30px;
+  }
+  .strip-top{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:10px; max-width:880px; margin-left:auto; margin-right:auto; padding:0 20px;}
+  .strip-title{font-family:'Source Serif 4',serif; font-weight:700; font-size:18px; letter-spacing:0.01em;}
+  .strip-sub{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.08em;}
+  .tabs{display:flex; gap:3px; padding:0 20px; max-width:880px; margin:0 auto; overflow-x:auto;}
+  .tab{
+    flex:1; min-width:22px; height:8px; border-radius:1px;
+    background:var(--paper-dark);
+    border:1px solid var(--line);
+    cursor:pointer;
+    position:relative;
+    transition:background .25s;
+  }
+  .tab.done{background:var(--teal);}
+  .tab.current{background:var(--amber); border-color:var(--amber);}
+  .tab.locked{cursor:not-allowed;}
+
+  /* PAGE */
+  .page{display:none;}
+  .page.active{display:block; animation:fadeUp .35s ease;}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; text-transform:uppercase;
+    letter-spacing:0.12em; color:var(--teal-deep); margin-bottom:6px; display:flex; align-items:center; gap:8px;
+  }
+  .eyebrow::before{content:""; width:18px; height:1px; background:var(--teal-deep); display:inline-block;}
+  h1.page-title{
+    font-family:'Source Serif 4',serif; font-size:clamp(26px,4vw,36px); font-weight:700;
+    margin:0 0 6px; line-height:1.15; color:var(--ink);
+  }
+  .page-meta{font-size:13px; color:var(--ink-soft); margin-bottom:28px; font-style:italic;}
+
+  .intro-block p{font-size:16px; line-height:1.7; max-width:62ch;}
+  .vital-readout{
+    font-family:'IBM Plex Mono',monospace; background:var(--ink); color:var(--paper);
+    padding:18px 20px; border-radius:3px; margin:18px 0; font-size:14px; line-height:1.8;
+  }
+  .vital-readout b{color:#9FD8C9;}
+
+  /* REVEAL BLOCKS */
+  .block{
+    background:var(--card); border:1px solid var(--line); border-radius:4px;
+    padding:20px 22px; margin-bottom:16px; box-shadow:var(--shadow);
+    position:relative;
+  }
+  .block.hidden-block{display:none;}
+  .block-label{
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; text-transform:uppercase;
+    letter-spacing:0.1em; color:var(--amber); margin-bottom:8px; font-weight:600;
+  }
+  .block h3{font-family:'Source Serif 4',serif; font-size:19px; margin:0 0 10px; color:var(--ink);}
+  .block p{font-size:15px; line-height:1.65; margin:0 0 10px; color:var(--ink);}
+  .block ul{margin:8px 0 0; padding-left:20px;}
+  .block li{font-size:15px; line-height:1.6; margin-bottom:5px;}
+  .block.flag{border-left:4px solid var(--red);}
+  .block.support{border-left:4px solid var(--teal);}
+  .block.fact{border-left:4px solid var(--ink-soft);}
+
+  .ddx-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; margin:14px 0;}
+  .ddx-chip{
+    font-family:'IBM Plex Mono',monospace; font-size:12.5px; text-align:center;
+    padding:9px 6px; border:1px solid var(--line); border-radius:3px; background:var(--paper-dark); color:var(--ink-soft);
+  }
+
+  .result-card{display:flex; gap:14px; align-items:flex-start;}
+  .result-tag{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; padding:3px 8px; border-radius:10px;
+    white-space:nowrap; font-weight:600; flex-shrink:0; margin-top:2px;
+  }
+  .tag-up{background:#DCEFE8; color:var(--teal-deep);}
+  .tag-down{background:#F3E2DA; color:#8A4A2A;}
+  .tag-out{background:#F1D9D6; color:var(--red);}
+
+  /* REVEAL BUTTON */
+  .reveal-zone{text-align:center; margin:22px 0;}
+  .btn{
+    font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:0.04em;
+    background:var(--teal); color:var(--paper); border:none; padding:13px 26px;
+    border-radius:2px; cursor:pointer; text-transform:uppercase; font-weight:600;
+    transition:background .2s, transform .1s;
+  }
+  .btn:hover{background:var(--teal-deep);}
+  .btn:active{transform:scale(0.98);}
+  .btn:disabled{background:var(--paper-dark); color:var(--ink-soft); cursor:not-allowed;}
+  .btn.amber{background:var(--amber);}
+  .btn.amber:hover{background:#9c6126;}
+  .btn-secondary{
+    background:transparent; border:1px solid var(--ink-soft); color:var(--ink-soft);
+  }
+  .btn-secondary:hover{border-color:var(--ink); color:var(--ink); background:transparent;}
+
+  .prompt{
+    font-family:'Source Serif 4',serif; font-style:italic; font-size:16px; color:var(--teal-deep);
+    border-top:1px dashed var(--line); border-bottom:1px dashed var(--line);
+    padding:14px 0; margin:22px 0; text-align:center;
+  }
+
+  .nav-row{display:flex; justify-content:space-between; align-items:center; margin-top:36px; gap:12px;}
+  .progress-note{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft); text-align:center; margin-top:8px;}
+
+  .pearl-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:10px;}
+  @media (max-width:600px){.pearl-grid{grid-template-columns:1fr;}}
+  .pearl-card{background:var(--card); border:1px solid var(--line); border-radius:4px; padding:18px;}
+  .pearl-card h4{font-family:'IBM Plex Mono',monospace; font-size:12px; text-transform:uppercase; letter-spacing:0.08em; margin:0 0 10px; color:var(--teal-deep);}
+  .framework-box{
+    background:var(--ink); color:var(--paper); border-radius:4px; padding:22px;
+    font-family:'IBM Plex Mono',monospace; margin-top:18px; line-height:1.9;
+  }
+  .framework-box b{color:#E8C089;}
+
+  .start-screen{text-align:center; padding:60px 10px 20px;}
+  .start-screen h1{font-family:'Source Serif 4',serif; font-size:clamp(30px,5vw,46px); margin-bottom:14px;}
+  .start-screen p{max-width:54ch; margin:0 auto 28px; color:var(--ink-soft); font-size:16px; line-height:1.6;}
+  .stamp{
+    display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:11px;
+    border:1px solid var(--red); color:var(--red); padding:4px 10px; border-radius:3px;
+    transform:rotate(-2deg); margin-bottom:24px; letter-spacing:0.08em;
+  }
+</style>
+</head>
+<body>
+
+<div class="chart-strip" id="chartStrip" style="display:none;">
+  <div class="strip-top">
+    <div class="strip-title">Case File — The Thirsty Student</div>
+    <div class="strip-sub" id="sectionCounter">Section 0 / 10</div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<div class="app">
+
+  <!-- START SCREEN -->
+  <div class="page active" id="page-start">
+    <div class="start-screen">
+      <div class="stamp">NEW PATIENT — UNDIFFERENTIATED</div>
+      <h1>The Thirsty Student</h1>
+      <p>A differential diagnosis case-walkthrough, built section by section as you listen. Click through each page — new information unlocks only when you're ready, just like it would unfold over the course of the episode.</p>
+      <button class="btn" onclick="goToSection(1)">Begin the Case →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 1: INTRO -->
+  <div class="page" id="page-1">
+    <div class="eyebrow">Section 1 — Introduction</div>
+    <h1 class="page-title">Welcome to the Case</h1>
+    <div class="page-meta">Run time guide: 1–2 min</div>
+    <div class="intro-block">
+      <p>Today we're going to work through a real diagnostic journey, together, from scratch. You won't get the diagnosis up front — you'll get exactly what the clinician got: a presenting complaint, and nothing more.</p>
+      <p>As we go, we'll build a differential, challenge it, narrow it with history and examination, and finally test it against the lab results. The goal isn't to know the answer. It's to practise <i>how</i> you get there.</p>
+    </div>
+    <div class="block fact">
+      <div class="block-label">Today's Brief</div>
+      <p>One presenting complaint. One patient. We build the differential from zero — and we'll talk about what fits, what doesn't, and how every new piece of information should move our thinking.</p>
+    </div>
+    <div class="reveal-zone">
+      <button class="btn" onclick="nextSection()">Meet the Patient →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 2: INITIAL PRESENTATION -->
+  <div class="page" id="page-2">
+    <div class="eyebrow">Section 2 — The Initial Presentation</div>
+    <h1 class="page-title">First Encounter</h1>
+    <div class="page-meta">Run time guide: 3–5 min</div>
+
+    <div class="vital-readout">
+      <b>Age:</b> 19 years&nbsp;&nbsp;|&nbsp;&nbsp;<b>Setting:</b> University student, GP clinic walk-in<br>
+      <b>Chief complaint:</b> Excessive thirst and passing large volumes of urine<br>
+      <b>Duration:</b> ~1 month, gradually worsening
+    </div>
+
+    <div id="s2-blocks">
+      <div class="block">
+        <div class="block-label">Reveal 1 of 3</div>
+        <h3>Immediate Concerns</h3>
+        <p>Before anything else: what are the must-not-miss possibilities for a young person with new polyuria and polydipsia? What's common, and what's dangerous?</p>
+      </div>
+      <div class="block hidden-block" id="s2-b2">
+        <div class="block-label">Reveal 2 of 3</div>
+        <h3>Broad Categories to Screen</h3>
+        <p>Before narrowing, cast wide. For "thirsty and weeing a lot," which systems could plausibly be involved?</p>
+        <div class="ddx-grid">
+          <div class="ddx-chip">Endocrine</div>
+          <div class="ddx-chip">Renal</div>
+          <div class="ddx-chip">Psychiatric</div>
+          <div class="ddx-chip">Infectious</div>
+          <div class="ddx-chip">Haematological</div>
+          <div class="ddx-chip">Medication-related</div>
+        </div>
+      </div>
+      <div class="block hidden-block" id="s2-b3">
+        <div class="block-label">Reveal 3 of 3</div>
+        <h3>What We Don't Know Yet</h3>
+        <p>No vitals, no examination, no history beyond duration. Resist the urge to jump to a diagnosis — the job right now is to generate possibilities, not pick a winner.</p>
+      </div>
+    </div>
+
+    <div class="prompt">"What would be your top differential at this stage — and what's the one diagnosis you'd never want to miss?"</div>
+
+    <div class="reveal-zone" id="s2-reveal-zone">
+      <button class="btn" onclick="revealNext(2)">Reveal Next →</button>
+    </div>
+    <div class="nav-row" id="s2-nav" style="display:none;">
+      <button class="btn-secondary btn" onclick="goToSection(1)">← Back</button>
+      <button class="btn" onclick="nextSection()">Build the Differential →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 3: INITIAL DIFFERENTIAL -->
+  <div class="page" id="page-3">
+    <div class="eyebrow">Section 3 — Initial Differential Discussion</div>
+    <h1 class="page-title">Sketching the List</h1>
+    <div class="page-meta">Run time guide: 5–10 min</div>
+
+    <div id="s3-blocks">
+      <div class="block support">
+        <div class="block-label">Reveal 1 of 4 — Likely #1</div>
+        <h3>Type 1 Diabetes Mellitus</h3>
+        <p>A 19-year-old with a one-month history of polyuria and polydipsia is the textbook presentation of new-onset Type 1 diabetes. It's common in this age group, fits the timeframe, and — critically — can progress to a genuine emergency (DKA) if missed.</p>
+      </div>
+      <div class="block hidden-block support" id="s3-b2">
+        <div class="block-label">Reveal 2 of 4 — Likely #2</div>
+        <h3>Primary (Psychogenic) Polydipsia</h3>
+        <p>University students face stress, irregular routines, and high fluid intake habits (gym culture, "drink more water" advice). Excess intake driving excess output is plausible, though it's usually a diagnosis of exclusion.</p>
+      </div>
+      <div class="block hidden-block flag" id="s3-b3">
+        <div class="block-label">Reveal 3 of 4 — Cannot Miss</div>
+        <h3>Diabetes Insipidus (Central or Nephrogenic)</h3>
+        <p>Less common, but produces a near-identical picture of profound thirst and dilute polyuria. Distinguishing this from diabetes mellitus matters enormously for management, so it stays on the list even if less likely.</p>
+      </div>
+      <div class="block hidden-block fact" id="s3-b4">
+        <div class="block-label">Reveal 4 of 4 — Acknowledged, Less Likely</div>
+        <h3>Briefly Considered</h3>
+        <ul>
+          <li><b>Urinary tract infection</b> — frequency yes, but doesn't typically explain thirst or large volumes</li>
+          <li><b>Hypercalcaemia</b> — can cause polyuria, but no other clues yet</li>
+          <li><b>Type 2 Diabetes Mellitus</b> — less typical at 19 without risk factors, but not impossible</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="reveal-zone" id="s3-reveal-zone">
+      <button class="btn" onclick="revealNext(3)">Reveal Next →</button>
+    </div>
+    <div class="nav-row" id="s3-nav" style="display:none;">
+      <button class="btn-secondary btn" onclick="goToSection(2)">← Back</button>
+      <button class="btn" onclick="nextSection()">Expand the History →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 4: HISTORY EXPANSION -->
+  <div class="page" id="page-4">
+    <div class="eyebrow">Section 4 — History Expansion</div>
+    <h1 class="page-title">More of the Story</h1>
+    <div class="page-meta">Run time guide: 5–10 min</div>
+
+    <div id="s4-blocks">
+      <div class="block support">
+        <div class="block-label">Reveal 1 of 6</div>
+        <h3>Associated Symptoms</h3>
+        <p>Unintentional weight loss of ~5kg over the month, persistent fatigue, and intermittent blurred vision. Nocturia waking her 3 times a night.</p>
+      </div>
+      <div class="block hidden-block support" id="s4-b2">
+        <div class="block-label">Reveal 2 of 6</div>
+        <h3>A Notable Positive</h3>
+        <p>She reports increased appetite despite the weight loss — eating more, but still losing weight.</p>
+      </div>
+      <div class="block hidden-block fact" id="s4-b3">
+        <div class="block-label">Reveal 3 of 6 — Relevant Negatives</div>
+        <h3>What's Absent</h3>
+        <ul>
+          <li>No dysuria, no fevers, no flank pain (against UTI/pyelonephritis)</li>
+          <li>No headache, visual field loss, or history of head injury/neurosurgery (against central DI)</li>
+          <li>No lithium or demeclocycline use (against nephrogenic DI)</li>
+        </ul>
+      </div>
+      <div class="block hidden-block fact" id="s4-b4">
+        <div class="block-label">Reveal 4 of 6</div>
+        <h3>Past Medical & Medication History</h3>
+        <p>No prior medical conditions. No regular medications. No psychiatric history or known excessive water-drinking behaviour.</p>
+      </div>
+      <div class="block hidden-block support" id="s4-b5">
+        <div class="block-label">Reveal 5 of 6</div>
+        <h3>Family History</h3>
+        <p>Mother has Hashimoto's thyroiditis (autoimmune). No family history of diabetes.</p>
+      </div>
+      <div class="block hidden-block fact" id="s4-b6">
+        <div class="block-label">Reveal 6 of 6</div>
+        <h3>Social History</h3>
+        <p>Full-time student, moderate stress around upcoming exams. No recreational drug use. Normal fluid intake habits prior to this month — she says she's drinking more <i>because</i> she's thirsty, not the other way around.</p>
+      </div>
+    </div>
+
+    <div class="prompt">"Which diagnoses just moved up the list? Which ones are looking shakier?"</div>
+
+    <div class="reveal-zone" id="s4-reveal-zone">
+      <button class="btn" onclick="revealNext(4)">Reveal Next →</button>
+    </div>
+    <div class="nav-row" id="s4-nav" style="display:none;">
+      <button class="btn-secondary btn" onclick="goToSection(3)">← Back</button>
+      <button class="btn" onclick="nextSection()">Examine the Patient →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 5: EXAMINATION -->
+  <div class="page" id="page-5">
+    <div class="eyebrow">Section 5 — Examination Findings</div>
+    <h1 class="page-title">On the Couch</h1>
+    <div class="page-meta">Run time guide: 5–10 min</div>
+
+    <div id="s5-blocks">
+      <div class="block">
+        <div class="block-label">Reveal 1 of 4</div>
+        <h3>General Appearance</h3>
+        <p>Thin build (BMI 19), looks tired. Mild dehydration: dry mucous membranes, reduced skin turgor.</p>
+      </div>
+      <div class="block hidden-block" id="s5-b2">
+        <div class="block-label">Reveal 2 of 4</div>
+        <h3>Vital Signs</h3>
+        <div class="vital-readout" style="margin:8px 0 0;">
+          HR: <b>102</b> bpm&nbsp;&nbsp;|&nbsp;&nbsp;BP: <b>104/64</b> mmHg (mild postural drop)<br>
+          Temp: <b>36.8°C</b>&nbsp;&nbsp;|&nbsp;&nbsp;RR: <b>18</b>&nbsp;&nbsp;|&nbsp;&nbsp;SpO2: <b>99%</b>
+        </div>
+      </div>
+      <div class="block hidden-block flag" id="s5-b3">
+        <div class="block-label">Reveal 3 of 4</div>
+        <h3>Breath</h3>
+        <p>A faint sweet, fruity odour on the breath is noted.</p>
+      </div>
+      <div class="block hidden-block fact" id="s5-b4">
+        <div class="block-label">Reveal 4 of 4</div>
+        <h3>Other Systems</h3>
+        <p>No goitre or thyroid enlargement. No acanthosis nigricans. No visual field defect on confrontation testing. Abdomen soft, non-tender. No focal neurology.</p>
+      </div>
+    </div>
+
+    <div class="prompt">"What examination finding would you go looking for next — and why?"</div>
+
+    <div class="reveal-zone" id="s5-reveal-zone">
+      <button class="btn" onclick="revealNext(5)">Reveal Next →</button>
+    </div>
+    <div class="nav-row" id="s5-nav" style="display:none;">
+      <button class="btn-secondary btn" onclick="goToSection(4)">← Back</button>
+      <button class="btn" onclick="nextSection()">Plan Investigations →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 6: INVESTIGATION PLANNING -->
+  <div class="page" id="page-6">
+    <div class="eyebrow">Section 6 — Investigation Planning</div>
+    <h1 class="page-title">Before We Look at Results</h1>
+    <div class="page-meta">Run time guide: 5 min</div>
+
+    <div id="s6-blocks">
+      <div class="block">
+        <div class="block-label">Reveal 1 of 3</div>
+        <h3>What Are We Trying to Confirm?</h3>
+        <p>The leading concern is new-onset diabetes mellitus — and given the fruity breath, the possibility of evolving ketoacidosis. We need a glucose, and we need to know if there are ketones on board.</p>
+      </div>
+      <div class="block hidden-block" id="s6-b2">
+        <div class="block-label">Reveal 2 of 3</div>
+        <h3>What Are We Trying to Rule Out?</h3>
+        <ul>
+          <li>Urinary tract infection — urinalysis for nitrites/leukocytes</li>
+          <li>Diabetes insipidus — serum and urine osmolality (a key discriminator from DM)</li>
+          <li>Hypercalcaemia — serum calcium</li>
+        </ul>
+      </div>
+      <div class="block hidden-block" id="s6-b3">
+        <div class="block-label">Reveal 3 of 3</div>
+        <h3>The Test List</h3>
+        <div class="ddx-grid">
+          <div class="ddx-chip">Capillary glucose</div>
+          <div class="ddx-chip">Urinalysis</div>
+          <div class="ddx-chip">Venous blood gas</div>
+          <div class="ddx-chip">U&Es / osmolality</div>
+          <div class="ddx-chip">HbA1c</div>
+          <div class="ddx-chip">Islet autoantibodies</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prompt">"Which single result will change our management the most?"</div>
+
+    <div class="reveal-zone" id="s6-reveal-zone">
+      <button class="btn" onclick="revealNext(6)">Reveal Next →</button>
+    </div>
+    <div class="nav-row" id="s6-nav" style="display:none;">
+      <button class="btn-secondary btn" onclick="goToSection(5)">← Back</button>
+      <button class="btn amber" onclick="nextSection()">Open the Results →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 7: RESULTS -->
+  <div class="page" id="page-7">
+    <div class="eyebrow">Section 7 — Investigation Results & Differential Revision</div>
+    <h1 class="page-title">The Results Come Back</h1>
+    <div class="page-meta">Run time guide: 10–15 min · one result at a time</div>
+
+    <div id="s7-blocks">
+      <div class="block result-card">
+        <span class="result-tag tag-up">DM ↑</span>
+        <div>
+          <div class="block-label">Result 1 of 6</div>
+          <h3>Capillary Glucose</h3>
+          <p><b>22.4 mmol/L</b> (random). Markedly elevated — well above the diagnostic threshold for diabetes mellitus on its own.</p>
+        </div>
+      </div>
+      <div class="block hidden-block result-card" id="s7-b2">
+        <span class="result-tag tag-out">UTI ↓</span>
+        <div>
+          <div class="block-label">Result 2 of 6</div>
+          <h3>Urinalysis</h3>
+          <p>Glucose <b>+++</b>, ketones <b>++</b>. No nitrites, no leukocyte esterase, no blood. Glycosuria explains the osmotic diuresis; the ketones tell us this isn't simple stable hyperglycaemia — it's tipping toward ketosis. UTI is now off the list.</p>
+        </div>
+      </div>
+      <div class="block hidden-block result-card" id="s7-b3">
+        <span class="result-tag tag-down">DI ↓</span>
+        <div>
+          <div class="block-label">Result 3 of 6</div>
+          <h3>Serum & Urine Osmolality</h3>
+          <p>Serum osmolality elevated (driven by glucose). Urine osmolality is also <b>high</b> — appropriately concentrated, not dilute. In diabetes insipidus we'd expect inappropriately <i>dilute</i> urine despite a thirsty, dehydrated patient. This pattern argues against DI.</p>
+        </div>
+      </div>
+      <div class="block hidden-block result-card" id="s7-b4">
+        <span class="result-tag tag-up">DKA watch</span>
+        <div>
+          <div class="block-label">Result 4 of 6</div>
+          <h3>Venous Blood Gas</h3>
+          <p>pH <b>7.32</b>, bicarbonate <b>16 mmol/L</b> — a mild metabolic acidosis. Together with ketonuria, this is early/mild diabetic ketoacidosis, not yet severe, but real.</p>
+        </div>
+      </div>
+      <div class="block hidden-block result-card" id="s7-b5">
+        <span class="result-tag tag-up">DM ↑</span>
+        <div>
+          <div class="block-label">Result 5 of 6</div>
+          <h3>HbA1c</h3>
+          <p><b>9.5%</b> (80 mmol/mol). Confirms hyperglycaemia has been sustained over weeks to months — consistent with the one-month symptom history, not a one-off stress hyperglycaemia.</p>
+        </div>
+      </div>
+      <div class="block hidden-block result-card" id="s7-b6">
+        <span class="result-tag tag-up">T1DM confirmed</span>
+        <div>
+          <div class="block-label">Result 6 of 6</div>
+          <h3>Islet Autoantibodies</h3>
+          <p>Anti-GAD antibody <b>positive</b>. This is the discriminator: it points to autoimmune beta-cell destruction — Type 1 diabetes — rather than Type 2, and fits neatly with her mother's autoimmune thyroid disease.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal-zone" id="s7-reveal-zone">
+      <button class="btn" onclick="revealNext(7)">Open Next Result →</button>
+    </div>
+    <div class="nav-row" id="s7-nav" style="display:none;">
+      <button class="btn-secondary btn" onclick="goToSection(6)">← Back</button>
+      <button class="btn" onclick="nextSection()">Cognitive Bias Corner →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 8: PITFALLS -->
+  <div class="page" id="page-8">
+    <div class="eyebrow">Section 8 — Diagnostic Pitfalls</div>
+    <h1 class="page-title">Cognitive Bias Corner</h1>
+    <div class="page-meta">Run time guide: 2–5 min</div>
+
+    <div id="s8-blocks">
+      <div class="block flag">
+        <div class="block-label">Reveal 1 of 4</div>
+        <h3>Anchoring Bias</h3>
+        <p>"She's a stressed university student" is a tempting anchor. It's easy to land on primary polydipsia early and stop actively looking for the metabolic cause — especially when the patient herself offers a plausible lifestyle explanation.</p>
+      </div>
+      <div class="block hidden-block flag" id="s8-b2">
+        <div class="block-label">Reveal 2 of 4</div>
+        <h3>Premature Closure</h3>
+        <p>A student presenting with urinary frequency could be filed as "probably a UTI" before urinalysis even comes back — closing the case before the data is in.</p>
+      </div>
+      <div class="block hidden-block flag" id="s8-b3">
+        <div class="block-label">Reveal 3 of 4</div>
+        <h3>Availability Bias</h3>
+        <p>UTIs are common in young people presenting with urinary symptoms, which makes them feel like the obvious answer — even when thirst and weight loss don't fit that picture at all.</p>
+      </div>
+      <div class="block hidden-block flag" id="s8-b4">
+        <div class="block-label">Reveal 4 of 4</div>
+        <h3>Confirmation Bias</h3>
+        <p>Once glucose comes back high, it's tempting to stop questioning anything further — but the osmolality and ketone results are what actually separate "diabetes" from "diabetes insipidus" and "stable diabetes" from "ketoacidosis." Each result still needs to be interrogated on its own terms.</p>
+      </div>
+    </div>
+
+    <div class="reveal-zone" id="s8-reveal-zone">
+      <button class="btn" onclick="revealNext(8)">Reveal Next →</button>
+    </div>
+    <div class="nav-row" id="s8-nav" style="display:none;">
+      <button class="btn-secondary btn" onclick="goToSection(7)">← Back</button>
+      <button class="btn amber" onclick="nextSection()">Reveal the Diagnosis →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 9: DIAGNOSIS REVEAL -->
+  <div class="page" id="page-9">
+    <div class="eyebrow">Section 9 — Diagnosis Reveal</div>
+    <h1 class="page-title">The Diagnosis</h1>
+    <div class="page-meta">Run time guide: 3–5 min</div>
+
+    <div id="s9-blocks">
+      <div class="block support" style="text-align:center; padding:28px 22px;">
+        <div class="block-label">Final Answer</div>
+        <h3 style="font-size:24px;">New-Onset Type 1 Diabetes Mellitus, presenting in mild Diabetic Ketoacidosis</h3>
+      </div>
+      <div class="block hidden-block" id="s9-b2">
+        <div class="block-label">Reveal 1 of 3</div>
+        <h3>Why This Fits</h3>
+        <p>A one-month history of polyuria, polydipsia, weight loss despite increased appetite, fatigue and blurred vision is the classical hyperglycaemic symptom triad-plus. Markedly raised glucose, glycosuria, ketonuria, a mild metabolic acidosis, and a positive anti-GAD antibody complete the picture: autoimmune beta-cell failure, with early ketoacidosis layered on top.</p>
+      </div>
+      <div class="block hidden-block" id="s9-b3">
+        <div class="block-label">Reveal 2 of 3</div>
+        <h3>Why the Others Were Excluded</h3>
+        <ul>
+          <li><b>UTI</b> — negative nitrites/leukocytes, no dysuria or fever</li>
+          <li><b>Diabetes insipidus</b> — urine was concentrated, not dilute; no precipitating drug or neurosurgical history</li>
+          <li><b>Primary polydipsia</b> — weight loss, ketonuria and a raised HbA1c don't fit; thirst was driven by losses, not the reverse</li>
+          <li><b>Type 2 diabetes</b> — no acanthosis nigricans, lean build, autoantibody positive — favours an autoimmune rather than insulin-resistant process</li>
+        </ul>
+      </div>
+      <div class="block hidden-block" id="s9-b4">
+        <div class="block-label">Reveal 3 of 3</div>
+        <h3>Most & Least Helpful Clues</h3>
+        <p><b>Most decisive:</b> the urine osmolality (ruling out DI) and the islet autoantibody (confirming the autoimmune type). <b>Most misleading, if taken alone:</b> the urinary frequency, which could easily have been chased down the UTI path first.</p>
+      </div>
+    </div>
+
+    <div class="reveal-zone" id="s9-reveal-zone">
+      <button class="btn" onclick="revealNext(9)">Reveal Next →</button>
+    </div>
+    <div class="nav-row" id="s9-nav" style="display:none;">
+      <button class="btn-secondary btn" onclick="goToSection(8)">← Back</button>
+      <button class="btn" onclick="nextSection()">Clinical Pearls →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 10: PEARLS -->
+  <div class="page" id="page-10">
+    <div class="eyebrow">Section 10 — Clinical Pearls</div>
+    <h1 class="page-title">Taking It Forward</h1>
+    <div class="page-meta">Run time guide: 3–5 min</div>
+
+    <div class="pearl-grid">
+      <div class="pearl-card">
+        <h4>Key Differentials</h4>
+        <ul>
+          <li>Type 1 diabetes mellitus</li>
+          <li>Type 2 diabetes mellitus</li>
+          <li>Central diabetes insipidus</li>
+          <li>Nephrogenic diabetes insipidus</li>
+          <li>Primary polydipsia</li>
+          <li>Hypercalcaemia</li>
+        </ul>
+      </div>
+      <div class="pearl-card">
+        <h4>Red Flags</h4>
+        <ul>
+          <li>Kussmaul breathing or fruity breath</li>
+          <li>Abdominal pain, vomiting</li>
+          <li>Reduced consciousness</li>
+          <li>Significant dehydration or postural hypotension</li>
+          <li>Any ketonuria — escalate promptly</li>
+        </ul>
+      </div>
+      <div class="pearl-card">
+        <h4>Exam Tips</h4>
+        <ul>
+          <li>Urine osmolality is the key test separating diabetes mellitus from diabetes insipidus</li>
+          <li>Weight loss with increased appetite favours T1DM over T2DM or polydipsia</li>
+          <li>Family autoimmune history raises suspicion for T1DM</li>
+        </ul>
+      </div>
+      <div class="pearl-card">
+        <h4>High-Yield Fact</h4>
+        <p style="font-size:14.5px; line-height:1.6;">Always check ketones in <i>any</i> newly hyperglycaemic patient — DKA can occur even with only mild glucose elevation, and mild acidosis is easy to miss without a gas.</p>
+      </div>
+    </div>
+
+    <div class="framework-box">
+      <b>The Framework:</b> Polyuria + Polydipsia → think <b>"D-I-M"</b><br>
+      <b>D</b> — Diabetes (Type 1 / Type 2)<br>
+      <b>I</b> — Insipidus (central / nephrogenic)<br>
+      <b>M</b> — Mental/behavioural (primary polydipsia)<br>
+      …plus always screen for <b>Calcium</b> and <b>Infection</b> as quick wins.
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-secondary btn" onclick="goToSection(9)">← Back</button>
+      <button class="btn" onclick="restartCase()">Restart Case File ↺</button>
+    </div>
+    <div class="progress-note">End of episode plan. Thanks for working through the case.</div>
+  </div>
+
+</div>
+
+<script>
+  const TOTAL_SECTIONS = 10;
+  // how many reveal-steps each section has (beyond the always-visible first block)
+  const revealCounts = {2:3, 3:4, 4:6, 5:4, 6:3, 7:6, 8:4, 9:3};
+  const revealState = {}; // section -> currently revealed count (1-indexed, includes first visible block)
+  Object.keys(revealCounts).forEach(k => revealState[k] = 1);
+
+  let currentSection = 0; // 0 = start screen
+
+  function buildTabs(){
+    const tabs = document.getElementById('tabs');
+    tabs.innerHTML = '';
+    for(let i=1;i<=TOTAL_SECTIONS;i++){
+      const t = document.createElement('div');
+      t.className = 'tab locked';
+      t.id = 'tab-'+i;
+      t.title = 'Section '+i;
+      t.onclick = () => { if(t.classList.contains('done') || t.classList.contains('current')) goToSection(i); };
+      tabs.appendChild(t);
+    }
+  }
+  buildTabs();
+
+  function goToSection(n){
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    if(n === 0){
+      document.getElementById('page-start').classList.add('active');
+      document.getElementById('chartStrip').style.display = 'none';
+      currentSection = 0;
+      return;
+    }
+    document.getElementById('chartStrip').style.display = 'block';
+    document.getElementById('page-'+n).classList.add('active');
+    currentSection = n;
+    document.getElementById('sectionCounter').textContent = 'Section '+n+' / '+TOTAL_SECTIONS;
+
+    for(let i=1;i<=TOTAL_SECTIONS;i++){
+      const tab = document.getElementById('tab-'+i);
+      tab.classList.remove('done','current','locked');
+      if(i < n) tab.classList.add('done');
+      else if(i === n) tab.classList.add('current');
+      else tab.classList.add('locked');
+    }
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function nextSection(){
+    if(currentSection < TOTAL_SECTIONS) goToSection(currentSection+1);
+  }
+
+  function revealNext(section){
+    const max = revealCounts[section];
+    let cur = revealState[section];
+    if(cur < max){
+      cur++;
+      revealState[section] = cur;
+      const blockId = 's'+section+'-b'+cur;
+      const el = document.getElementById(blockId);
+      if(el){ el.classList.remove('hidden-block'); el.scrollIntoView({behavior:'smooth', block:'center'}); }
+    }
+    if(cur >= max){
+      document.getElementById('s'+section+'-reveal-zone').style.display = 'none';
+      document.getElementById('s'+section+'-nav').style.display = 'flex';
+    }
+  }
+
+  function restartCase(){
+    Object.keys(revealCounts).forEach(k => {
+      revealState[k] = 1;
+      for(let i=2;i<=revealCounts[k];i++){
+        const el = document.getElementById('s'+k+'-b'+i);
+        if(el) el.classList.add('hidden-block');
+      }
+      const rz = document.getElementById('s'+k+'-reveal-zone');
+      const nv = document.getElementById('s'+k+'-nav');
+      if(rz) rz.style.display = 'block';
+      if(nv) nv.style.display = 'none';
+    });
+    goToSection(0);
+  }
+</script>
+
+</body>
+</html>
